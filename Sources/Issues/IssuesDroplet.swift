@@ -24,15 +24,27 @@ public final class IssuesDroplet: NSObject, ObservableObject, Droplet {
     public nonisolated static let id: DropletID = "issues"
 
     private var host: DropletHost?
+    // private var shelfChanges: AnyCancellable?
+    // private var wasShowingSoloWidget = false
 
     public func activate(host: DropletHost) throws {
         self.host = host
+        // wasShowingSoloWidget = host.shelf.soloWidgetID == "issues"
+        // shelfChanges = host.shelf.didChange.sink { [weak self] in
+        //     guard let self, let host = self.host else { return }
+        //     let isShowingSoloWidget = host.shelf.soloWidgetID == "issues"
+        //     guard isShowingSoloWidget != self.wasShowingSoloWidget else { return }
+        //     self.wasShowingSoloWidget = isShowingSoloWidget
+        //     host.shelf.invalidateLayout(for: "issues")
+        // }
         host.log.info("Issues activated")
     }
 
     public func deactivate() {
         // Everything activate() started is torn down here. Swift cannot unload
         // code, so anything left running keeps running until Droppy relaunches.
+        // shelfChanges?.cancel()
+        // shelfChanges = nil
         host = nil
     }
 
@@ -49,6 +61,7 @@ public final class IssuesDroplet: NSObject, ObservableObject, Droplet {
 
 // MARK: - Shelf widget
 
+// extension IssuesDroplet: ShelfWidgetDynamicLayoutProviding {
 extension IssuesDroplet: ShelfWidgetProviding {
     public var widgetDescriptors: [ShelfWidgetDescriptor] {
         [
@@ -65,11 +78,21 @@ extension IssuesDroplet: ShelfWidgetProviding {
                     // 48 through 480 and holds in a paired row too.
                     preferredSoloWidth: 420,
                     preferredPairedWidth: 210,
+                    // contentHeight: .standard
                     contentHeight: .fixed(150)
                 )
             )
         ]
     }
+
+    // public func currentLayoutTraits(for id: ShelfWidgetID) -> ShelfWidgetLayoutTraits? {
+    //     guard id == "issues" else { return nil }
+    //     return ShelfWidgetLayoutTraits(
+    //         preferredSoloWidth: 420,
+    //         preferredPairedWidth: 210,
+    //         contentHeight: host?.shelf.soloWidgetID == id ? .fixed(150) : .standard
+    //     )
+    // }
 
     public func makeWidgetView(_ id: ShelfWidgetID, context: ShelfWidgetContext) -> AnyView {
         AnyView(IssuesWidget(droplet: self, context: context))
